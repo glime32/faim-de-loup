@@ -49,7 +49,7 @@ svg { position: absolute; overflow: visible; display: block; }
 .montre .avant { visibility: hidden; }
 .m.absent .tige { opacity: .45; }
 .carte { position: absolute; left: calc(-24px * var(--k)); top: calc(-150px * var(--k)); width: calc(48px * var(--k)); height: calc(70px * var(--k)); background: var(--clair); box-shadow: inset 0 0 0 5px var(--clair), inset 0 0 0 8px #000; }
-.nom { position: absolute; top: 846px; text-align: center; white-space: nowrap; }
+.nom { position: absolute; top: 844px; line-height: 50px; text-align: center; white-space: nowrap; }
 .nom span { position: relative; display: inline-block; }
 .nom span::after { content: ""; position: absolute; left: -8px; right: -8px; top: 54%; height: 7px; border-radius: 4px; background: var(--rouge); transform: scaleX(0); transform-origin: left; transition: transform .3s; }
 .nom.mort span { color: #7d7359; }
