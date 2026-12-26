@@ -1,5 +1,5 @@
 """Une partie entière : la vraie page de la télé, de vraies pages de téléphone, les vrais relais. Sur le PC fixe, sans écran.
-  CHROMIUM=… python essais/navigateur.py SORTIE [JOUEURS] [direct|levee]
+  CHROMIUM=… python essais/navigateur.py SORTIE [JOUEURS] [direct|levee] [NUITS]     arrêtée après deux nuits, sauf avis contraire
 Prend une photo de chaque moment, vérifie que rien ne déborde, qu'aucune page ne signale d'erreur, et que la nuit
 tous les téléphones ont le même écran."""
 import functools, http.server, io, json, os, sys, threading, time
@@ -9,6 +9,7 @@ from PIL import Image, ImageChops, ImageStat
 
 R = Path(__file__).resolve().parent.parent
 OUT, N, VOTE = Path(sys.argv[1]), int((sys.argv + ["", "", "8"])[2] or 8) if len(sys.argv) > 2 else 8, sys.argv[3] if len(sys.argv) > 3 else "direct"
+NUITS = int(sys.argv[4]) if len(sys.argv) > 4 else 2
 OUT.mkdir(parents=True, exist_ok=True)
 class Muet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
@@ -102,6 +103,7 @@ with sync_playwright() as p:
     while True:
         attendre("choix", "fin")
         if S()["phase"] == "fin": break
+        if nuit == NUITS: tv.evaluate("commander({ type: 'arreter' }), 1"); break
         nuit += 1
         for t in T: t.wait_for_function("() => v && m && m.n === v.n", timeout=9000)
         e = S(); viv = [i for i, j in enumerate(e["joueurs"]) if j["vivant"]]; morts = [i for i in range(N) if i not in viv]

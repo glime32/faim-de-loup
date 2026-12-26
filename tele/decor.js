@@ -90,7 +90,7 @@ const Decor = (() => {
   }
   // Ceux qui arrivent en pleine partie attendent en coulisses : la rangée ne bouge pas.
   const rang = v => v.phase === "salon" ? v.joueurs.length : v.joueurs.filter(j => j.joue).length;
-  function poser(v) {
+  function poser(v, entree) {
     const l = v.joueurs, voulue = disposer(Math.max(1, rang(v)), v.phase);
     if (rangee.cle !== voulue.cle) {
       rangee = voulue;
@@ -116,7 +116,7 @@ const Decor = (() => {
       if (s.textContent !== j.nom) s.textContent = j.nom;
       m.e.classList.toggle("absent", !j.ici);
       m.nom.classList.toggle("absent", !j.ici);
-      regarder(i, i < rang(v) / 2 ? 1 : -1);
+      if (entree || !m.sens) regarder(i, i < rang(v) / 2 ? 1 : -1);
     });
   }
   const regarder = (i, sens) => { M[i].sens = sens; M[i].e.style.setProperty("--s", sens); };
@@ -164,12 +164,15 @@ const Decor = (() => {
 
   /* minuterie : ce qui est prévu pour plus tard s'oublie quand l'écran change, et attend pendant une pause */
   const prevus = new Set();
+  let figees = [];
   function tard(s, f) { const m = { f, reste: s * 1000 }; prevus.add(m); armer(m); return m; }
   const armer = m => { m.debut = performance.now(); m.id = setTimeout(() => { prevus.delete(m); m.f(); }, m.reste); };
   function oublier() { for (const m of prevus) clearTimeout(m.id); prevus.clear(); }
   function geler(oui) {
     for (const m of prevus) if (oui) { clearTimeout(m.id); m.reste -= performance.now() - m.debut; } else armer(m);
-    for (const a of $("scene").getAnimations({ subtree: true })) if (!(a instanceof CSSAnimation)) oui ? a.pause() : a.play();
+    // Relancer une animation finie la rejouerait depuis le début : seules celles qui bougeaient s'arrêtent et repartent.
+    if (oui) for (const a of figees = $("scene").getAnimations({ subtree: true }).filter(a => a.playState === "running" && !(a instanceof CSSAnimation))) a.pause();
+    else for (const a of figees.splice(0)) if (a.playState === "paused") a.play();
   }
 
   /* les voix, écrites sur de petits papiers empilés au-dessus de celui qu'elles visent */
@@ -294,7 +297,7 @@ const Decor = (() => {
   function montrer(v) {
     const entree = !vu || vu.n !== v.n || vu.phase !== v.phase, ph = v.phase, salon = ph === "salon";
     batir(salon ? 7 : Math.max(5, rang(v)));
-    poser(v);
+    poser(v, entree);
     if (vu && !!vu.pause !== !!v.pause) geler(!!v.pause);
     vu = v;
     if (salon) for (const m of M) m.e.classList.remove("bas", "parti");

@@ -73,6 +73,7 @@ function surEtat(e) {
 // Le choix a un bord en pointillé tant que la télé ne l'a pas reçu ; sans réseau, il est redit tant que le moment dure.
 async function dire(a) {
   const n = v.n, moment = ui.envoi = { n };
+  ui.erreur = "";
   while (v && v.n === n && ui.envoi === moment) {
     const r = await tel.demander({ ...a, n }).catch(() => null);
     if (!r) continue;

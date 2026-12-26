@@ -18,6 +18,13 @@ with sync_playwright() as p:
     n = page.evaluate("v.n"); page.reload(); page.wait_for_selector("#fenetre-boutons button"); page.wait_for_timeout(600); page.screenshot(path=sys.argv[2].replace(".png", "-reprise.png"))
     page.keyboard.press("Enter"); page.wait_for_timeout(500)
     if page.evaluate("[v.n, v.pause, v.joueurs.length].join()") != f"{n},,8": soucis.append("reprise ratée : " + page.evaluate("[v.n, v.pause, v.joueurs.length].join()"))
+    # une pause après une chute ne la rejoue pas, et la marionnette retournée ne change pas de côté
+    page.evaluate("() => { const s = () => { partie.etat.fin = 1; partie.tic(); }; while (v.phase !== 'vote' && partie.etat.phase !== 'vote') s(); for (let p = 0; p < 7; p++) partie.demander('essai' + p, { type: 'vote', n: partie.etat.n, p: p === 6 ? 0 : 6 }); s(); }")
+    page.wait_for_timeout(7600); avant = page.evaluate("document.querySelectorAll('.m')[6].style.cssText"); page.screenshot(path=sys.argv[2].replace(".png", "-verdict.png"))
+    page.evaluate("partie.signe('essai2', false), partie.signe('essai2', true)"); page.wait_for_timeout(200)
+    if page.evaluate("document.querySelectorAll('.m')[6].style.cssText") != avant: soucis.append("la marionnette a changé de côté")
+    page.wait_for_timeout(4400); page.keyboard.press("Enter"); page.wait_for_timeout(300); page.keyboard.press("Enter"); page.wait_for_timeout(300)
+    if not page.evaluate("document.querySelectorAll('.m')[6].classList.contains('parti')") or page.evaluate("document.getAnimations().filter(a => a.playState === 'running' && a.effect.target.className === 'tige' && !(a instanceof CSSTransition)).length"): soucis.append("la chute se rejoue après une pause")
     page.keyboard.press("Escape"); page.wait_for_timeout(300); page.keyboard.press("ArrowRight"); page.keyboard.press("Enter"); page.wait_for_timeout(400)
     if page.evaluate("v.phase + v.gagnant") != "finarret": soucis.append("arrêt raté")
     page.wait_for_timeout(1500); page.screenshot(path=sys.argv[2].replace(".png", "-fin.png"))
