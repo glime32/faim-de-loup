@@ -1,0 +1,80 @@
+@font-face { font-family: Conte; src: url(tele/polices/Almendra-Bold.ttf); font-weight: 700; font-display: swap; }
+:root { --clair: #f3dfa8; --carte: #17140d; --trait: #3b3423; --gris: #a89c7c; --rouge: #e8402f; color-scheme: dark; }
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { height: 100%; background: #000; }
+body { min-height: 100%; background: #000; color: #f6ecd0; font: 500 17px/1.4 system-ui, sans-serif; overscroll-behavior: none; -webkit-user-select: none; user-select: none; }
+#app { max-width: 480px; min-height: 100dvh; margin: 0 auto; padding: max(16px, env(safe-area-inset-top)) 18px max(18px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 18px; }
+h1, h2, .gros, .grand { font-family: Conte, serif; font-weight: 700; line-height: 1.05; text-wrap: balance; }
+h1 { font-size: 44px; }
+h2 { font-size: 25px; }
+svg { display: block; width: 100%; height: 100%; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+button:focus-visible, input:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.gris { color: var(--gris); }
+.centre { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; }
+.portrait { width: 132px; height: 158px; }
+.gros { width: 100%; min-height: 62px; border-radius: 6px; background: var(--rouge); color: #000; font-size: 25px; }
+.gros:disabled { background: #3a1309; color: #a8694f; }
+.second { width: 100%; min-height: 54px; border-radius: 6px; background: var(--clair); color: #000; font-weight: 700; }
+.lien { color: var(--gris); min-height: 44px; padding: 0 8px; text-decoration: underline; text-underline-offset: 3px; }
+label { display: grid; gap: 8px; font-weight: 600; }
+input { width: 100%; font: 600 20px/1 system-ui, sans-serif; color: #fff; background: #000; border: 2px solid var(--trait); border-radius: 6px; height: 58px; padding: 0 16px; }
+input:focus { outline: 0; border-color: var(--clair); }
+input.code { font: 700 46px/1 Conte, serif; letter-spacing: .14em; text-align: center; text-transform: uppercase; height: 80px; }
+.erreur { color: #ff9a86; font-weight: 600; }
+.bas { position: sticky; bottom: 0; background: #000; padding: 10px 0 0; margin-top: auto; display: grid; gap: 8px; }
+.groupe { display: grid; gap: 10px; }
+.choix { display: flex; flex-wrap: wrap; gap: 8px; }
+.choix button, .bruits button, .commandes button { min-height: 48px; padding: 8px 15px; border-radius: 6px; background: var(--carte); font-weight: 600; }
+.choix button[aria-pressed=true] { background: var(--clair); color: #000; }
+
+/* choisir sa marionnette : la lumière est derrière, comme sur la télé */
+.habits { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.habits button { aspect-ratio: 180 / 215; padding: 5px 5px 0; border-radius: 6px; background: #c9571d; overflow: hidden; }
+.habits button[aria-pressed=true] { background: var(--clair); box-shadow: 0 0 0 3px var(--clair); }
+.habits button:disabled { opacity: .3; }
+.gens { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 8px; list-style: none; }
+.gens li { position: relative; text-align: center; font-size: 14px; font-weight: 600; min-width: 0; }
+.gens div { width: 62px; height: 74px; margin: 0 auto 4px; padding: 4px 4px 0; border-radius: 6px; background: #c9571d; overflow: hidden; }
+.gens span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gens .parti { opacity: .4; }
+.hote { display: grid; grid-template-columns: 74px 1fr; gap: 0 16px; align-items: center; }
+.hote .scene { width: 74px; height: 88px; padding: 6px 5px 0; }
+.hote .lien { padding: 0; }
+.gens button { position: absolute; top: -10px; right: -2px; width: 40px; height: 40px; border-radius: 50%; background: #2b2517; font-size: 20px; line-height: 1; }
+.scene { width: 150px; height: 178px; padding: 12px 10px 0; border-radius: 8px; background: #c9571d; overflow: hidden; }
+
+/* la carte : le même rectangle pour tous, le texte seulement tant que le doigt appuie */
+.secret { display: grid; width: 100%; height: 212px; border-radius: 8px; background: var(--carte); text-align: left; touch-action: none; -webkit-touch-callout: none; }
+.secret > * { grid-area: 1 / 1; }
+.secret .dos { place-self: center; text-align: center; font-weight: 600; padding: 0 30px; }
+.secret .texte { visibility: hidden; padding: 16px 18px; font-size: 16px; line-height: 1.35; color: var(--gris); overflow: hidden; white-space: pre-line; }
+.secret.vu .texte { visibility: visible; }
+.secret.vu .dos { visibility: hidden; }
+
+/* la nuit : tout le monde a le même écran, sans couleur */
+.nuit { color: #b9bec4; }
+.tete { display: flex; justify-content: space-between; height: 26px; color: #7d848b; font-variant-numeric: tabular-nums; }
+.mot { height: 66px; font-size: 16px; line-height: 22px; overflow: hidden; }
+.grille { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: minmax(84px, 150px); gap: 10px; }
+.grille button { position: relative; border: 2px solid var(--trait); background: var(--carte); border-radius: 8px; font-weight: 600; font-size: 16px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 0 4px 8px; overflow: hidden; }
+.grille i { flex: 1; min-height: 0; width: 100%; display: block; padding-top: 6px; }
+.grille button:disabled { opacity: .35; }
+.grille button[aria-pressed=true] { border-color: var(--clair); }
+.envoi [aria-pressed=true] { border-style: dashed !important; }
+.nuit .grille button { border-color: #2b3036; background: #0c0e10; }
+.nuit .grille button[aria-pressed=true], .nuit .trois button[aria-pressed=true] { border-color: #8b939b; }
+.grille b { position: absolute; right: 8px; top: 8px; display: flex; gap: 4px; }
+.grille b u { width: 7px; height: 7px; border-radius: 50%; background: #8b939b; }
+.trois { display: grid; gap: 12px; }
+.trois button { height: 74px; border: 2px solid #2b3036; background: #0c0e10; border-radius: 8px; font-weight: 600; }
+.bruits { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.bruits button:disabled, .choix button:disabled { opacity: .35; }
+.commandes { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+.commandes button { padding: 8px 4px; font-size: 15px; color: var(--gris); }
+.temps { font: 700 74px/1 Conte, serif; font-variant-numeric: tabular-nums; text-align: center; }
+.cartes { list-style: none; display: grid; gap: 6px; }
+.cartes li { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 12px; min-height: 48px; }
+.cartes li div { width: 40px; height: 46px; background: #c9571d; border-radius: 5px; padding: 3px 3px 0; overflow: hidden; }
+.cartes .loup { color: #ff9a86; }
+#reseau { position: fixed; left: 0; right: 0; top: 0; padding: max(8px, env(safe-area-inset-top)) 12px 8px; text-align: center; background: var(--rouge); color: #000; font-weight: 700; z-index: 5; }

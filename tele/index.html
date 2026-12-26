@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
+<title>Faim de loup</title>
+<link rel="stylesheet" href="tele.css">
+<body>
+
+<div id="scene">
+  <div id="jour"></div>
+  <div id="noir"></div>
+  <div id="spectres"></div>
+  <div id="gens"></div>
+  <div id="voix"></div>
+  <div id="main" hidden></div>
+  <div id="sol"></div>
+  <div id="noms"></div>
+</div>
+
+<div id="haut"><p id="titre"></p><p id="chiffre"></p><p id="note"></p></div>
+<p id="aide"></p>
+<p id="dit"></p>
+
+<section id="salon">
+  <div class="affiche"><div id="qr"></div><p id="code"></p><p class="adresse">Wi-Fi ou 4G<br><b id="adresse"></b></p></div>
+  <div class="droite">
+    <h1>Faim de loup</h1>
+    <div class="rang"><h2>Le vote</h2><div id="votes" class="choix"></div></div>
+    <div class="rang"><h2>Les rôles</h2><div id="roles" class="choix"></div></div>
+    <p id="village"></p>
+    <div class="rang"><button id="lancer" class="grand" data-f>Que la nuit tombe</button><button id="wifi" data-f hidden>QR Wi-Fi</button><p id="combien"></p></div>
+  </div>
+</section>
+
+<section id="fin">
+  <div>
+  <h1 id="fin-titre"></h1>
+  <ul id="bilan"></ul>
+  <div class="choix"><button id="rejouer" class="grand" data-f>Rejouer</button><button id="changer" data-f>Changer les réglages</button></div>
+  </div>
+</section>
+
+<p id="pause">Pause</p>
+<p id="reseau">La télé a perdu le réseau, elle se reconnecte</p>
+<div id="fenetre" hidden><div><div id="fenetre-corps"></div><div class="choix" id="fenetre-boutons"></div></div></div>
+
+<script src="$WEBAPIS/webapis/webapis.js"></script>
+<script src="wifi.local.js"></script>
+<script src="../lib/qrcode.js"></script>
+<script src="../lib/salle.js"></script>
+<script src="../lib/papier.js"></script>
+<script src="../jeu/regles.js"></script>
+<script src="../jeu/phrases.js"></script>
+<script src="son.js"></script>
+<script src="decor.js"></script>
+<script src="tele.js"></script>

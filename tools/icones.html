@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>Icônes de Faim de loup</title>
+<style>@font-face { font-family: Conte; src: url(../tele/polices/Almendra-Bold.ttf); } * { margin: 0; } body { background: #000; overflow: hidden; } svg { position: absolute; left: 0; top: 0; width: 100vw; height: 100vh; } text { font: 700 190px Conte; }</style>
+<script src="../lib/papier.js"></script>
+<script>
+// icones.html : 1920 × 1080 ; icones.html?carre : 512 × 512
+const carre = location.search === "?carre", { LOUP, poly, CLAIR } = Papier;
+const lune = (x, y, k) => [[900, "#0f2137"], [690, "#17314b"], [500, "#234763"], [345, "#38657f"], [232, CLAIR]].map(([r, c]) => `<circle cx="${x}" cy="${y}" r="${r * k}" fill="${c}"/>`).join("");
+const tete = `<g transform="rotate(-24 84 -44)">${poly(LOUP.tete)}<g transform="rotate(20 138 -44)">${poly(LOUP.machoire)}</g><polygon points="136,-80 152,-76 140,-72" fill="${CLAIR}"/></g>`;
+const corps = ["queue", "arriere", "avant", "corps"].map(k => poly(LOUP[k])).join("");
+document.write(carre
+  ? `<svg viewBox="0 0 512 512"><rect width="512" height="512" fill="#0a1626"/>${lune(256, 236, 1)}<g transform="translate(6 420) scale(2.15)">${tete}<path d="M40-70L20 80H160L118-20z"/></g></svg>`
+  : `<svg viewBox="0 0 1920 1080"><rect width="1920" height="1080" fill="#0a1626"/>${lune(1290, 400, 1.35)}<g transform="translate(1250 560) scale(2.2)">${corps}${tete}</g><path d="M0 1080V850C400 770 900 760 1250 772C1500 780 1700 800 1920 850V1080z"/><text x="110" y="420" fill="${CLAIR}">Faim</text><text x="110" y="600" fill="${CLAIR}">de loup</text></svg>`);
+</script>
