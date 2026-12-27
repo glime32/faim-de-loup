@@ -1,5 +1,6 @@
 """Une partie entière : la vraie page de la télé, de vraies pages de téléphone, les vrais relais. Sur le PC fixe, sans écran.
   CHROMIUM=… python essais/navigateur.py SORTIE [JOUEURS] [direct|levee] [NUITS]     arrêtée après deux nuits, sauf avis contraire
+  PAGE=https://… : les téléphones ouvrent la page en ligne au lieu de celle d'ici.
 Prend une photo de chaque moment, vérifie que rien ne déborde, qu'aucune page ne signale d'erreur, et que la nuit
 tous les téléphones ont le même écran."""
 import functools, http.server, io, json, os, sys, threading, time
@@ -43,7 +44,7 @@ with sync_playwright() as p:
         t = nav.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, has_touch=True, is_mobile=True).new_page()
         t.context.set_default_timeout(9000)
         suivre(t, NOMS[i])
-        t.goto(f"{ICI}/index.html#{code}")
+        t.goto(f"{os.environ.get('PAGE') or ICI}/index.html#{code}")
         t.fill("#nom", NOMS[i])
         t.click(f'.habits button >> nth={i}')
         if i == 0: t.screenshot(path=str(OUT / "00-entree.png"))
