@@ -28,7 +28,7 @@ const PHRASES = {
     "Il y aura une part de plus au petit déjeuner.",
   ],
   aube_plusieurs: [
-    "Plusieurs lits vides ce matin. Le menuisier va faire une bonne semaine.",
+    "Plusieurs lits sont vides ce matin. Le menuisier va faire une bonne semaine.",
     "Comptez-vous. Voilà. Recomptez, maintenant.",
   ],
   debat: [
