@@ -26,6 +26,9 @@ svg { position: absolute; overflow: visible; display: block; }
 .feu { opacity: 0; transition: opacity .12s; }
 .nuit .feu { opacity: 1; }
 .nuit .feu.eteint { opacity: 0; }
+/* les loups ont gagné : plus de maisons, et la lune sur la colline pour voir les marionnettes en entier */
+[data-ecran=fin][data-gagnant=loups] #noir .village path:not(:last-child), [data-ecran=fin][data-gagnant=loups] .feu { visibility: hidden; }
+[data-ecran=fin][data-gagnant=loups] .devant path { fill: #17314b; }
 #loup { position: absolute; left: 0; top: 452px; transform: translateX(-420px); will-change: transform; }
 #loup-pas, .cou { position: absolute; will-change: transform; }
 .patte, .queue, .machoire { will-change: transform; }
