@@ -63,5 +63,13 @@ with sync_playwright() as p:
     mesurer("vote, douze changements", FIN + VIV + "viv.concat(viv).slice(0, 12).forEach((p, k) => setTimeout(() => partie.demander('essai' + p, { type: 'vote', n: partie.etat.n, p: viv.find(q => q !== p && (k + q) % 3 === 0) ?? viv.find(q => q !== p) }), 300 * k));", 4.5)
     mesurer("verdict, on se retourne", VIV + "for (const p of viv) partie.demander('essai' + p, { type: 'vote', n: partie.etat.n, p: p === viv[1] ? viv[0] : viv[1] }); " + FIN, 8)
     mesurer("la marionnette tombe", "", 3, 1.2)
+    # une nuit de plus, où l'allumeur éclaire un loup
+    page.wait_for_timeout(5000)
+    page.evaluate("() => { while (!['choix', 'fin'].includes(partie.etat.phase)) { partie.etat.fin = 1; partie.tic(); } }")
+    if N >= 8 and page.evaluate("partie.etat.phase") == "choix":
+        page.evaluate("() => { const l = partie.etat.joueurs, a = l.findIndex(j => j.role === 'allumeur'); if (!l[a].vivant) l[a].vivant = true; partie.demander('essai' + a, { type: 'choix', n: partie.etat.n, p: l.findIndex(j => j.vivant && j.role === 'loup') }); " + FIN + " partie.demander('essai' + a, { type: 'option', n: partie.etat.n, o: 1 }); }")
+        page.wait_for_timeout(3000)
+        mesurer("la fenêtre s'ouvre, l'ombre", FIN, 5)
+        mesurer("elle se ferme, le jour se lève", "", 5, 2)
     print(f"  mémoire JavaScript : {page.evaluate('performance.memory.usedJSHeapSize') / 1e6:.1f} Mo", flush=True)
     nav.close()
