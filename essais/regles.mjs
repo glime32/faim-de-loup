@@ -23,11 +23,11 @@ export function table(n, { roles, lies, graine = 1, vote = "direct", reglages = 
   for (const [cle, v] of Object.entries({ vote, ...reglages })) T.fait(0, { type: "regler", cle, v });
   T.fait(0, { type: "lancer" });
   assert.equal(j.etat.phase, "cartes");
-  if (roles) j.etat.joueurs.forEach((x, p) => Object.assign(x, { role: roles[p], soin: roles[p] === "sorciere", poison: roles[p] === "sorciere" }));
+  if (roles) j.etat.joueurs.forEach((x, p) => Object.assign(x, { role: roles[p], soin: roles[p] === "sorciere", poison: roles[p] === "sorciere", huile: roles[p] === "allumeur" }));
   if (lies !== undefined) { for (const x of j.etat.joueurs) x.lie = null; if (lies) { j.etat.joueurs[lies[0]].lie = lies[1]; j.etat.joueurs[lies[1]].lie = lies[0]; } }
   return T;
 }
-const R7 = ["loup", "loup", "voyante", "sorciere", "chasseur", "chouette", "villageois", "villageois"];
+const R7 = ["loup", "loup", "voyante", "sorciere", "chasseur", "allumeur", "villageois", "villageois"];
 const nuit2 = T => { T.jusqua("vote"); T.fin(); T.jusqua("choix"); assert.equal(T.S.tour, 2); };
 const essais = {
   "entrée : prénoms, personnages, village plein, réglages réservés à l'hôte"() {
@@ -78,19 +78,39 @@ const essais = {
     T.fin();
     assert.equal(T.S.morts.length, 1);
   },
-  "voyante : la carte dès l'étape 2 ; chouette : le matin seulement"() {
+  "voyante : la carte dès l'étape 2"() {
     const T = table(8, { roles: R7, lies: null });
     T.jusqua("choix");
-    T.fait(2, { type: "choix", p: 1 }); T.fait(5, { type: "choix", p: 2 });
+    T.fait(2, { type: "choix", p: 1 });
     T.fin();
     assert.deepEqual(T.fait(2, { type: "moi" }).vus, { 1: "loup" });
-    assert.equal(T.fait(5, { type: "moi" }).sortie, null);
-    T.fin();
-    assert.deepEqual(T.fait(5, { type: "moi" }).sortie, { p: 2, oui: true, tour: 1 }); // la voyante est sortie
+    assert.deepEqual(T.fait(5, { type: "moi" }).vus, {});
+  },
+  "allumeur : une seule fois, la télé montre l'ombre sans dire chez qui, lui seul le sait"() {
+    let T = table(8, { roles: R7, lies: null });
+    T.jusqua("choix"); T.fin();
+    T.fait(5, { type: "option", o: 1 }); T.fin(); // aucune maison touchée : rien ne s'allume, rien n'est dépensé
+    assert.deepEqual([T.j.vue().ombre, T.S.joueurs[5].huile], [null, true]);
     T.jusqua("vote"); T.fin(); T.jusqua("choix");
-    T.fait(5, { type: "choix", p: 6 });
-    T.fin(); T.fin();
-    assert.equal(T.fait(5, { type: "moi" }).sortie.oui, false);
+    T.fait(5, { type: "choix", p: 1 }); T.fin();
+    T.fait(5, { type: "option", o: 1 });
+    assert.equal(T.j.vue().ombre, null); // pas avant le matin
+    const avant = T.S.fin; T.fin();
+    assert.equal(T.S.phase, "aube");
+    assert.equal(T.j.vue().ombre, "loup");
+    assert.equal(T.S.fin - avant, 7000 + 9000 + 3500);
+    assert.deepEqual(T.fait(5, { type: "moi" }).eclaire, { p: 1, loup: true });
+    for (const p of [0, 1, 2, 7]) { const m = T.fait(p, { type: "moi" }); assert.deepEqual([m.eclaire, m.huile], [null, null]); }
+    assert.ok(!/eclaire|huile/.test(JSON.stringify(T.j.vue())));
+    T.jusqua("vote"); assert.equal(T.j.vue().ombre, null); T.fin(); T.jusqua("choix");
+    T.fait(5, { type: "choix", p: 6 }); T.fin(); T.fait(5, { type: "option", o: 1 }); T.fin();
+    assert.equal(T.j.vue().ombre, null); // plus d'huile : il parie comme les autres
+    assert.equal(T.S.options[5], 1);
+    T = table(8, { roles: R7, lies: null });
+    nuit2(T);
+    T.fait(5, { type: "choix", p: 6 }); for (const l of [0, 1]) T.fait(l, { type: "choix", p: 5 });
+    T.fin(); T.fait(5, { type: "option", o: 1 }); T.fin(); // il meurt la nuit même : l'ombre se voit quand même
+    assert.deepEqual([T.j.vue().ombre, T.S.morts], ["humain", [{ p: 5, cause: "nuit" }]]);
   },
   "sorcière : se sauve, un flacon par nuit, un seul usage, rien de gâché"() {
     const T = table(8, { roles: R7, lies: null });
@@ -248,7 +268,8 @@ const essais = {
   },
 };
 
-const SECRETS = /"(role|lie|soin|poison|vus|proie|choix|options|sortie|id|flacons)":/;
+const SECRETS = /"(role|lie|soin|poison|vus|proie|choix|options|huile|eclaire|id|flacons)":/;
+let ombres = 0;
 function partieAuHasard(graine, n, vote) {
   const r = des(graine * 7919 + n), T = table(n, { graine, vote });
   const au = l => l[Math.floor(r() * l.length)];
@@ -268,6 +289,7 @@ function partieAuHasard(graine, n, vote) {
     // la vue publique ne laisse rien passer
     const e = T.j.vue(), brut = JSON.stringify(e);
     assert.ok(!SECRETS.test(brut) && !brut.includes("tel"), brut);
+    if (S.phase !== "aube") assert.equal(e.ombre, null); else if (e.ombre) ombres++;
     if (S.phase !== "fin") for (const [p, j] of e.joueurs.entries()) assert.equal(j.carte, S.joueurs[p].vivant ? null : S.joueurs[p].role);
     if (S.phase === "vote" && vote === "levee") T.fait(0, { type: "main", p: r() < .15 ? null : au(v) });
     else if (S.phase !== "fin") T.fin();
@@ -280,5 +302,6 @@ if (process.argv[1] === new URL(import.meta.url).pathname) {
   const parties = Number(process.argv[2]) || 40, fins = {};
   for (let n = 5; n <= 12; n++) for (let g = 1; g <= parties; g++) { const e = partieAuHasard(g, n, g % 2 ? "direct" : "levee"); fins[e.gagnant] = (fins[e.gagnant] || 0) + 1; }
   assert.deepEqual(partieAuHasard(5, 9, "direct"), partieAuHasard(5, 9, "direct"));
-  console.log(`ok   ${parties * 8} parties au hasard de 5 à 12 joueurs, toutes finies, rien de secret dans ce que la télé publie`, fins);
+  console.log(`ok   ${parties * 8} parties au hasard de 5 à 12 joueurs, toutes finies, rien de secret dans ce que la télé publie, ${ombres} ombres`, fins);
+  assert.ok(ombres > 10);
 }

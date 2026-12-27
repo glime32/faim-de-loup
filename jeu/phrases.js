@@ -31,6 +31,8 @@ const PHRASES = {
     "Plusieurs lits sont vides ce matin. Le menuisier va faire une bonne semaine.",
     "Comptez-vous. Voilà. Recomptez, maintenant.",
   ],
+  ombre_loup: ["Une ombre à la fenêtre, avec de grandes oreilles. Demandez à l'allumeur."],
+  ombre_humain: ["Une ombre à la fenêtre, avec deux oreilles bien sages. Demandez à l'allumeur."],
   debat: [
     "À vous de parler. Et de mentir, pour les concernés.",
     "Trois minutes pour trouver un coupable. À défaut, quelqu'un fera l'affaire.",

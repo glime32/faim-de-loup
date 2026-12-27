@@ -23,10 +23,10 @@ Les morts deviennent des fantômes : ils voient toutes les cartes, parient sur l
 | Voyante | Voit une carte par nuit |
 | Sorcière | Un flacon pour sauver, un pour empoisonner, un seul par nuit |
 | Chasseur | Emporte quelqu'un en mourant |
-| Chouette | Surveille une porte, et sait au matin si cette personne est sortie |
+| Allumeur | Une fois, allume chez quelqu'un : au matin, la télé montre l'ombre d'un loup ou d'un humain, sans dire chez qui |
 | Amoureux | Si l'un meurt, l'autre aussi ; ils gagnent s'il ne reste qu'eux |
 
-Un loup jusqu'à 6 joueurs, deux de 7 à 11, trois à 12. Chasseur à partir de 7, chouette et amoureux à partir de 8.
+Un loup jusqu'à 6 joueurs, deux de 7 à 11, trois à 12. Chasseur à partir de 7, allumeur et amoureux à partir de 8.
 
 ## Comment ça marche
 
@@ -43,6 +43,7 @@ La partie est gardée à chaque choix. Un téléphone coupé, rechargé ou rempl
 python3 tools/construire.py            # construit/FaimDeLoup.wgt
 node essais/regles.mjs                 # les règles, puis des centaines de parties au hasard
 node essais/equilibre.mjs              # combien de parties les loups gagnent
+node essais/relais.mjs                 # un téléphone parti reste parti, même avec un relais en retard
 node essais/coupures.mjs               # coupures et reprises, par les vrais relais
 python essais/navigateur.py SORTIE 8   # une partie entière avec huit téléphones (Playwright)
 ```

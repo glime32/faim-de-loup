@@ -113,7 +113,7 @@ const publics = vus.filter(([s]) => s.endsWith("/etat")).map(([, t]) => t), ids 
 for (const t of publics) {
   if (!t) continue;
   const e = JSON.parse(t);
-  assert.ok(!ids.some(i => t.includes(i)) && !/"(role|lie|soin|poison|vus|proie|choix|options|sortie|flacons)":/.test(t), "un secret passe : " + t.slice(0, 200));
+  assert.ok(!ids.some(i => t.includes(i)) && !/"(role|lie|soin|poison|vus|proie|choix|options|huile|eclaire|flacons)":/.test(t), "un secret passe : " + t.slice(0, 200));
   if (e.joueurs && e.phase !== "fin") for (const x of e.joueurs) assert.ok(x.carte === null || !x.vivant, "la carte d'un vivant est publique");
 }
 console.log(`ok   ${publics.length} états publics relus : ni carte d'un vivant, ni choix, ni identifiant`);

@@ -112,11 +112,13 @@ const Son = (() => {
   const prochaine = cle => { const n = PHRASES[cle].length; return rangs[cle] = rangs[cle] ?? Math.floor(Math.random() * n); };
   // Les phrases du moment suivant se préparent pendant celui-ci ; les autres s'oublient.
   const SUITE = {
-    salon: ["depart", "cartes"], cartes: ["premiere_nuit", "decision"], choix: ["decision", "aube_premiere", "aube_personne", "aube_un"], decision: ["aube_premiere", "aube_personne", "aube_un", "aube_plusieurs", "debat", "chasseur"],
+    salon: ["depart", "cartes"], cartes: ["premiere_nuit", "decision"], choix: ["decision", "aube_premiere", "aube_personne", "aube_un"], decision: ["ombre_loup", "ombre_humain", "aube_premiere", "aube_personne", "aube_un", "aube_plusieurs", "debat", "chasseur"],
     aube: ["debat", "fantome", "chasseur", "amoureux", "fin_loups"], debat: ["trente", "vote", "levee"], vote: ["verdict", "egalite", "etait_loup", "pas_loup"], verdict: ["etait_loup", "pas_loup", "amoureux", "nuit", "chasseur", "fin_village", "fin_loups"],
     tir: ["chasseur_rien", "amoureux"], depart: ["amoureux", "nuit", "debat", "fin_village", "fin_loups"], fin: ["depart", "cartes"],
   };
+  let instant = 0;
   function moment(phase) {
+    instant++;
     dehors = ["choix", "decision"].includes(phase);
     souffler();
     setTimeout(async () => {
@@ -129,11 +131,11 @@ const Son = (() => {
   let fin = 0, source = null, figee = false;
   async function dire(cle) {
     if (!PHRASES[cle]) return;
-    const n = prochaine(cle), texte = PHRASES[cle][n], demande = performance.now();
+    const n = prochaine(cle), texte = PHRASES[cle][n], demande = performance.now(), ici = instant;
     rangs[cle] = (n + 1) % PHRASES[cle].length;
     const tampon = await voix(`${cle}-${n}`);
     while (performance.now() < fin) await new Promise(ok => setTimeout(ok, 80));
-    if (performance.now() - demande > 5000 || figee) return; // trop tard, le moment est passé
+    if (ici !== instant || performance.now() - demande > 5000 || figee) return; // trop tard, le moment est passé
     const duree = tampon ? tampon.duration : 1 + texte.length / 15;
     fin = performance.now() + duree * 1000 + 250;
     source = tampon && jouer(tampon, parole);

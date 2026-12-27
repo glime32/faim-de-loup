@@ -87,7 +87,7 @@ async function dire(a) {
 }
 
 /* les mots */
-const NOMS = { loup: "Loup", voyante: "Voyante", sorciere: "Sorcière", chasseur: "Chasseur", chouette: "Chouette", villageois: "Villageois", amoureux: "Amoureux" };
+const NOMS = { loup: "Loup", voyante: "Voyante", sorciere: "Sorcière", chasseur: "Chasseur", allumeur: "Allumeur", villageois: "Villageois", amoureux: "Amoureux" };
 const nom = p => v.joueurs[p]?.nom ?? "?";
 const liste = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " et " + l.at(-1);
 const hote = () => v.hote === m.p;
@@ -99,7 +99,7 @@ function carte() {
     voyante: () => `Tu es la voyante. Chaque nuit, tu regardes la carte de quelqu'un. ${vus.length ? "Déjà vu : " + vus.map(([p, r]) => `${nom(p)}, ${NOMS[r].toLowerCase()}`).join(" ; ") + "." : "Tu n'as encore rien vu, et ça ne va pas durer."}`,
     sorciere: () => `Tu es la sorcière. Un flacon sauve la proie des loups, l'autre empoisonne. Un seul par nuit. ${m.potions.every(x => x) ? "Il te reste les deux." : m.potions[0] ? "Il te reste de quoi sauver." : m.potions[1] ? "Il te reste le poison." : "Ils sont vides."}`,
     chasseur: () => "Tu es le chasseur. Si tu meurs, tu emportes quelqu'un avec toi. Tu peux déjà réfléchir à qui, ça occupe.",
-    chouette: () => `Tu es la chouette. La nuit, tu surveilles une porte. ${m.sortie ? `Cette nuit, ${nom(m.sortie.p)} ${m.sortie.oui ? "a quitté sa maison : loup, voyante, ou sorcière" : "n'a pas bougé de chez soi"}.` : "Au matin, tu sais si on est sorti : loup, voyante, ou sorcière."}`,
+    allumeur: () => `Tu es l'allumeur. Une seule fois, tu allumes chez quelqu'un. ${m.eclaire ? `C'est fait, chez ${nom(m.eclaire.p)} : ${m.eclaire.loup ? "l'ombre d'un loup" : "une ombre humaine"}. Dis-le, ou mens.` : "La télé montre son ombre à tous, mais toi seul sais chez qui."}`,
     villageois: () => "Tu es un villageois. Pas de pouvoir : tes yeux, ta langue et ton vote. Souvent, ça suffit. Souvent, non.",
   }[m.role]();
   return `${t}\n\n${m.lie === null ? "Ton cœur est libre : personne ne te suivra dans la tombe." : `Ton cœur est à ${nom(m.lie)} : si l'un meurt, l'autre aussi.`}`;
@@ -126,7 +126,7 @@ function salon() {
   if (!hote()) return tete + gens();
   return `${tete}${gens(true)}
     <div class="groupe"><h2>Le vote</h2><div class="choix">${bouton("vote-regle", "direct", "En direct", r.vote === "direct")}${bouton("vote-regle", "levee", "À main levée", r.vote === "levee")}</div></div>
-    <div class="groupe"><h2>Les rôles</h2><div class="choix">${["voyante", "sorciere", "chasseur", "chouette", "amoureux"].map(k => bouton("role", k, NOMS[k], r[k])).join("")}</div></div>
+    <div class="groupe"><h2>Les rôles</h2><div class="choix">${["voyante", "sorciere", "chasseur", "allumeur", "amoureux"].map(k => bouton("role", k, NOMS[k], r[k])).join("")}</div></div>
     <div class="bas"><p class="erreur">${esc(ui.erreur)}</p><button class="gros" data-a="lancer" ${n < 5 ? "disabled" : ""}>${n < 5 ? `Encore ${5 - n} habitant${n < 4 ? "s" : ""}` : "Que la nuit tombe"}</button></div>`;
 }
 function grille(actif, { points = {}, nuit = false, soi = false } = {}) {
@@ -140,17 +140,18 @@ function nuit() {
       loup: `${autres.length ? `Avec ${liste(autres)}. ` : ""}${v.nuit === 1 ? "Première nuit, personne ne mord. Qui te fait envie ?" : "Qui la meute va-t-elle dévorer cette nuit ?"}`,
       voyante: "De qui veux-tu voir la carte cette nuit ?",
       sorciere: v.nuit === 1 || !m.potions?.[1] ? "De qui te méfies-tu le plus, à cette heure ?" : "Qui empoisonner, si tu te sers du flacon ?",
-      chouette: "Quelle porte veux-tu surveiller jusqu'au matin ?",
+      allumeur: m.huile ? "Chez qui irais-tu allumer la lanterne ?" : "",
     }[m.role] || "Qui soupçonnes-tu le plus, à cette heure ?";
     const points = {};
     for (const x of m.meute || []) if (x.c !== null) points[x.c] = (points[x.c] || 0) + 1;
     return `${tete}<p class="mot">${esc(mot)}</p>${grille(ui.vise ?? m.choix, { points, nuit: true })}`;
   }
-  const f = m.flacons, vu = m.role === "voyante" && m.choix !== null && m.vus[m.choix];
+  const f = m.flacons, feu = m.huile && m.choix !== null, vu = m.role === "voyante" && m.choix !== null && m.vus[m.choix];
   const pari = ["Un loup", "Quelqu'un d'innocent", "Personne"], agit = f && (f.soin || f.poison);
   const mot = agit ? (f.soin ? `Les loups ont choisi ${m.proie === m.p ? "ta porte" : nom(m.proie)}. Que fais-tu de tes flacons ?` : "Personne à sauver cette nuit. Et le poison ?")
+    : feu ? "Allumer la lanterne ? Une seule fois."
     : `${vu ? `${nom(m.choix)} : ${NOMS[vu].toLowerCase()}. ` : m.role === "loup" && m.proie !== null ? `La meute a choisi ${nom(m.proie)}. ` : ""}Demain, qui partira au vote ?`;
-  const l = agit ? ["Ne rien faire", f.soin ? `Sauver ${m.proie === m.p ? "ta peau" : nom(m.proie)}` : "Personne à sauver", f.poison ? `Empoisonner ${nom(m.choix)}` : "Pas de poison cette nuit"] : pari;
+  const l = agit ? ["Ne rien faire", f.soin ? `Sauver ${m.proie === m.p ? "ta peau" : nom(m.proie)}` : "Personne à sauver", f.poison ? `Empoisonner ${nom(m.choix)}` : "Pas de poison cette nuit"] : feu ? ["Ne rien faire", `Allumer chez ${nom(m.choix)}`, "Attendre demain"] : pari;
   return `${tete}<p class="mot">${esc(mot)}</p><div class="trois">${l.map((x, i) => bouton("option", i, x, i === (ui.vise ?? m.option))).join("")}</div>`;
 }
 const BRUITS = ["Une porte grince", "Des pas au grenier", "Un hurlement", "Trois coups", "Du verre brisé", "Un souffle"];
@@ -173,7 +174,7 @@ function fin() {
 }
 function page() {
   if (!v) return regarde("La télé ne répond plus", "Garde cette page ouverte, elle reprendra toute seule.") + '<button class="lien" data-a="partir">Changer de salle</button>';
-  if (!m || m.n !== v.n) return null; // on garde l'écran d'avant, le temps que la télé réponde
+  if (!m || m.n !== v.n || !v.joueurs[m.p]) return null; // on garde l'écran d'avant, le temps que tout arrive
   const ph = v.phase;
   if (ph === "salon") return salon();
   if (ph === "fin") return fin();

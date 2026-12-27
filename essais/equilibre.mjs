@@ -1,5 +1,6 @@
 // Combien de parties les loups gagnent, avec le vrai moteur et des joueurs simulés.   node essais/equilibre.mjs [parties] [réglage=0…]
-// Votes au hasard, sauf si la voyante a vu un loup (crue 7 fois sur 10) ou si la chouette a vu sortir quelqu'un (crue 1 fois sur 4).
+// Votes au hasard, sauf si la voyante a vu un loup (crue 7 fois sur 10) ou si l'allumeur a éclairé un loup (cru 1 fois sur 2).
+// L'allumeur se sert de sa lanterne dès la première nuit.
 import { table, des } from "./regles.mjs";
 const N = Number(process.argv[2]) || 400, reglages = Object.fromEntries(process.argv.slice(3).map(x => [x.split("=")[0], x.endsWith("1")]));
 for (let n = 5; n <= 12; n++) {
@@ -14,10 +15,11 @@ for (let n = 5; n <= 12; n++) {
         if (neufs.length) T.fait(p, { type: "choix", p: au(neufs) });
       }
       if (S.phase === "decision") for (const p of qui("sorciere")) { const f = T.fait(p, { type: "moi" }).flacons; if (f.soin && r() < .5) T.fait(p, { type: "option", o: 1 }); else if (f.poison && S.tour > 2) T.fait(p, { type: "option", o: 2 }); }
+      if (S.phase === "decision") for (const p of qui("allumeur")) T.fait(p, { type: "option", o: 1 });
       if (S.phase === "vote") {
         let c = null;
         for (const p of qui("voyante")) { const vu = v.filter(q => J[p].vus[q] === "loup"); if (vu.length && r() < .7) c = au(vu); }
-        for (const p of qui("chouette")) if (c === null && J[p].sortie?.oui && J[J[p].sortie.p].vivant && r() < .25) c = J[p].sortie.p;
+        for (const p of qui("allumeur")) if (c === null && J[p].eclaire?.loup && J[J[p].eclaire.p].vivant && r() < .5) c = J[p].eclaire.p;
         if (c === null) c = au(v);
         T.fait(v.find(p => p !== c), { type: "vote", p: c });
       }

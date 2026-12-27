@@ -45,8 +45,8 @@ const salle = Salle.ouvrir({
 const commander = a => { const r = partie.commander(a); if (r.erreur) erreur(r.erreur); return r; };
 
 /* l'écran d'accueil et la fin */
-const ROLES = { voyante: "Voyante", sorciere: "Sorcière", chasseur: "Chasseur", chouette: "Chouette", amoureux: "Amoureux" };
-const UN = { loup: "loup", voyante: "voyante", sorciere: "sorcière", chasseur: "chasseur", chouette: "chouette", villageois: "villageois" };
+const ROLES = { voyante: "Voyante", sorciere: "Sorcière", chasseur: "Chasseur", allumeur: "Allumeur", amoureux: "Amoureux" };
+const UN = { loup: "loup", voyante: "voyante", sorciere: "sorcière", chasseur: "chasseur", allumeur: "allumeur", villageois: "villageois" };
 function boutons(boite, l, actif, action) {
   if (!boite.children.length) for (const [id, nom] of l) {
     const b = document.createElement("button");

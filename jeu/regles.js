@@ -2,10 +2,10 @@
 // il suffit de le lui rendre pour reprendre au même endroit.
 const Regles = (() => {
   const MIN = 5, MAX = 12, BRUITS = 6, HABITS = 12;
-  const DES = { voyante: 5, sorciere: 5, chasseur: 7, chouette: 8, amoureux: 8 }; // à partir de combien de joueurs
-  const POUVOIRS = ["voyante", "sorciere", "chasseur", "chouette"];
+  const DES = { voyante: 5, sorciere: 5, chasseur: 7, allumeur: 8, amoureux: 8 }; // à partir de combien de joueurs
+  const POUVOIRS = ["voyante", "sorciere", "chasseur", "allumeur"];
   const DUREE = { cartes: 45000, choix: 30000, decision: 20000, debat: 180000, vote: 25000, tir: 20000 };
-  const PAR_MORT = 8000;
+  const PAR_MORT = 8000, OMBRE = 9000;
 
   const loups = n => n >= 12 ? 3 : n >= 7 ? 2 : 1;
   function village(n, reglages) {
@@ -15,8 +15,8 @@ const Regles = (() => {
 
   const neuf = () => ({
     v: 1, phase: "salon", n: 0, tour: 0, fin: null, pause: null, joueurs: [],
-    reglages: { vote: "direct", voyante: true, sorciere: true, chasseur: true, chouette: true, amoureux: true },
-    choix: {}, options: {}, votes: {}, proie: null, morts: [], elu: null, tireur: null, apres: "", gagnant: "",
+    reglages: { vote: "direct", voyante: true, sorciere: true, chasseur: true, allumeur: true, amoureux: true },
+    choix: {}, options: {}, votes: {}, proie: null, ombre: null, morts: [], elu: null, tireur: null, apres: "", gagnant: "",
   });
 
   const habitant = ({ id, nom, habit, ici }) => ({ id, nom, habit, ici, joue: false, vivant: false, role: null });
@@ -44,21 +44,21 @@ const Regles = (() => {
       const roles = village(S.joueurs.length, S.reglages);
       S.joueurs = S.joueurs.map(j => {
         const role = roles.splice(Math.floor(hasard() * roles.length), 1)[0];
-        return { ...habitant(j), joue: true, vivant: true, role, lie: null, soin: role === "sorciere", poison: role === "sorciere", vus: {}, sortie: null, pari: null, hante: 0, flair: 0, part: false, pret: false };
+        return { ...habitant(j), joue: true, vivant: true, role, lie: null, soin: role === "sorciere", poison: role === "sorciere", huile: role === "allumeur", eclaire: null, vus: {}, pari: null, hante: 0, flair: 0, part: false, pret: false };
       });
       if (S.reglages.amoureux && S.joueurs.length >= DES.amoureux) {
         const a = au(vivants()), b = au(vivants().filter(p => p !== a));
         S.joueurs[a].lie = b;
         S.joueurs[b].lie = a;
       }
-      Object.assign(S, { tour: 0, choix: {}, options: {}, votes: {}, proie: null, morts: [], elu: null, tireur: null, gagnant: "" });
+      Object.assign(S, { tour: 0, choix: {}, options: {}, votes: {}, proie: null, ombre: null, morts: [], elu: null, tireur: null, gagnant: "" });
       aller("cartes", DUREE.cartes);
       return {};
     }
 
     function nuit() {
       S.tour++;
-      Object.assign(S, { choix: {}, options: {}, votes: {}, proie: null, morts: [], elu: null });
+      Object.assign(S, { choix: {}, options: {}, votes: {}, proie: null, ombre: null, morts: [], elu: null });
       aller("choix", DUREE.choix);
     }
 
@@ -69,7 +69,7 @@ const Regles = (() => {
         if (c === undefined) continue;
         if (j.role === "loup") voix[c] = (voix[c] || 0) + 1;
         if (j.role === "voyante") j.vus[c] = S.joueurs[c].role;
-        if (["villageois", "chasseur"].includes(j.role) && S.joueurs[c].role === "loup") j.flair++;
+        if ((["villageois", "chasseur"].includes(j.role) || (j.role === "allumeur" && !j.huile)) && S.joueurs[c].role === "loup") j.flair++;
       }
       const plus = Math.max(...Object.values(voix)), l = Object.keys(voix).filter(p => voix[p] === plus);
       S.proie = S.tour > 1 && l.length ? Number(au(l)) : null; // personne ne meurt la première nuit
@@ -81,25 +81,29 @@ const Regles = (() => {
       const j = S.joueurs[p];
       return { soin: j.soin && S.proie !== null, poison: j.poison && S.tour > 1 && S.choix[p] !== undefined };
     };
-    const parie = p => { const f = flacons(p); return !f.soin && !f.poison; };
+    // L'allumeur ne sert qu'une fois : tant qu'il a de l'huile, et s'il a touché une maison.
+    const lanterne = p => S.joueurs[p].role === "allumeur" && S.joueurs[p].huile && S.choix[p] !== undefined;
 
     function finDecision() {
-      const l = [], dehors = new Set();
+      const l = [];
       let proie = S.proie;
       for (const p of vivants()) {
         const j = S.joueurs[p];
-        if (j.role === "loup" || (j.role === "voyante" && S.choix[p] !== undefined)) dehors.add(p);
-        if (j.role !== "sorciere" || parie(p)) continue;
-        const f = flacons(p), o = S.options[p];
-        if (o === 1 && f.soin) { j.soin = false; proie = null; dehors.add(p); }
-        if (o === 2 && f.poison) { j.poison = false; l.push(S.choix[p]); dehors.add(p); }
+        const f = flacons(p), feu = lanterne(p), o = S.options[p];
+        if (!f.soin && !f.poison && !feu) continue; // celui-là parie sur le vote de demain
         delete S.options[p];
+        if (o === 1 && f.soin) { j.soin = false; proie = null; }
+        if (o === 2 && f.poison) { j.poison = false; l.push(S.choix[p]); }
+        if (o === 1 && feu) {
+          j.huile = false;
+          j.eclaire = { p: S.choix[p], loup: S.joueurs[S.choix[p]].role === "loup" };
+          S.ombre = j.eclaire.loup ? "loup" : "humain"; // la télé montre l'ombre, jamais la maison
+        }
       }
-      for (const p of vivants()) if (S.joueurs[p].role === "chouette" && S.choix[p] !== undefined) S.joueurs[p].sortie = { p: S.choix[p], oui: dehors.has(S.choix[p]), tour: S.tour };
       if (proie !== null) l.unshift(proie);
       S.apres = "debat";
       tuer(l, "nuit");
-      aller("aube", 7000 + (S.morts.length ? S.morts.length * PAR_MORT : 3500));
+      aller("aube", 7000 + (S.ombre ? OMBRE : 0) + (S.morts.length ? S.morts.length * PAR_MORT : 3500));
     }
 
     function tuer(liste, cause) {
@@ -288,7 +292,7 @@ const Regles = (() => {
         village: ["loup", ...POUVOIRS, "villageois"].map(r => [r, dit.filter(x => x === r).length]).filter(x => x[1]),
         amoureux: S.reglages.amoureux && l.length >= DES.amoureux,
         votes: ["vote", "verdict"].includes(S.phase) && S.reglages.vote === "direct" ? S.votes : {},
-        morts: S.morts, elu: S.elu, tireur: S.phase === "tir" ? S.tireur : null, gagnant: S.gagnant,
+        ombre: S.phase === "aube" ? S.ombre : null, morts: S.morts, elu: S.elu, tireur: S.phase === "tir" ? S.tireur : null, gagnant: S.gagnant,
         bilan: fin ? { lies: l.flatMap((j, p) => j.lie > p ? [[p, j.lie]] : []), flair: l.map(j => j.flair || 0), paris: l.map(j => j.pari || null) } : null,
       };
     }
@@ -300,7 +304,7 @@ const Regles = (() => {
         meute: meute ? S.joueurs.flatMap((x, q) => q !== p && x.role === "loup" ? [{ p: q, c: S.phase === "choix" ? S.choix[q] ?? null : null }] : []) : null,
         proie: S.phase === "decision" && j.vivant && (meute || f?.soin) ? S.proie : null,
         flacons: f, potions: j.role === "sorciere" ? [j.soin, j.poison] : null,
-        vus: j.vus || {}, sortie: j.sortie && !nuit ? j.sortie : null,
+        vus: j.vus || {}, huile: j.role === "allumeur" ? j.huile : null, eclaire: j.eclaire ?? null,
         choix: S.choix[p] ?? null, option: S.options[p] ?? null, vote: S.votes[p] ?? null,
         cartes: j.joue && !j.vivant && enJeu() ? S.joueurs.map(x => x.role) : null, lies: j.joue && !j.vivant && enJeu() ? S.joueurs.map(x => x.lie ?? null) : null,
         pari: j.pari || null, hante: !!j.hante && j.hante === S.tour,

@@ -152,7 +152,7 @@ const Decor = (() => {
     if (secondes) suivi = setTimeout(() => { d.textContent = ""; }, secondes * 1000);
   }
   const haut = (titre = "", note = "") => { $("titre").textContent = titre; $("note").textContent = note; };
-  const ETAIT = { loup: "était un loup.", voyante: "était la voyante.", sorciere: "était la sorcière.", chasseur: "était le chasseur.", chouette: "était la chouette.", villageois: "n'avait rien à se reprocher." };
+  const ETAIT = { loup: "était un loup.", voyante: "était la voyante.", sorciere: "était la sorcière.", chasseur: "était le chasseur.", allumeur: "était l'allumeur.", villageois: "n'avait rien à se reprocher." };
   const CAUSE = { nuit: n => `Cette nuit, c'était le tour de ${n}.`, amour: n => `${n} meurt de chagrin.`, tir: n => `La balle est pour ${n}.`, part: n => `${n} a quitté le village.`, vote: n => `Le village a choisi ${n}.` };
   function depart(v, { p, cause }, t) {
     const j = v.joueurs[p], nom = j.nom;
@@ -216,6 +216,27 @@ const Decor = (() => {
     if (b === 0 || b === 3) { const f = feux[Math.floor(Math.random() * feux.length)]; bouge(f, [{ opacity: 1 }, { opacity: 0 }, { opacity: 1 }, { opacity: .1 }, { opacity: 1 }], 1.4, { easing: "steps(5)", fill: "none" }); }
   }
 
+  // La maison éclairée par l'allumeur : une grande fenêtre sans adresse, pendant que tout le monde est encore couché.
+  const OMBRE = 9;
+  function fenetre(loup) {
+    const e = $("ombre");
+    if (!e.children.length) e.innerHTML = `<div class="vitre">${plan("", '<rect width="560" height="660" fill="#e98327"/><circle cx="280" cy="300" r="300" fill="#f6b04a"/><circle cx="280" cy="300" r="205" fill="#ffe09a"/>', 0, 660, 0, 560)}<div class="qui"></div></div>`
+      + plan("", '<path d="M0 0H560V660H0zM280 0V84M0 84H560" fill="none" stroke="#000" stroke-width="14"/><path d="M-40-34H600V0H-40zM-40 660H600V694H-40z"/>', -40, 740, -50, 660)
+      + ["gauche", "droit"].map(c => `<div class="volet ${c}">${Papier.embleme("coeur")}</div>`).join("");
+    const qui = e.querySelector(".qui"), volets = [...e.querySelectorAll(".volet")];
+    const ouvrir = (de, a, duree) => volets.forEach(x => bouge(x, [{ transform: `scaleX(${de})` }, { transform: `scaleX(${a})` }], duree));
+    qui.innerHTML = Papier.ombre(loup);
+    for (const a of [...e.getAnimations({ subtree: true }), ...$("loup").getAnimations()]) a.cancel(); // le loup rentre en coulisses
+    e.classList.add("la");
+    bouge(e, [{ transform: "translateY(900px)" }, { transform: "none" }], .8);
+    bouge(qui, [{ transform: "translateY(660px)" }, { transform: "none" }], 1.1, { delay: 2.1 });
+    tard(1, () => { ouvrir(1, -.6, .9); Son.effet("porte"); });
+    tard(2.2, () => { Son.effet(loup ? "revele" : "papier"); Son.dire(loup ? "ombre_loup" : "ombre_humain"); });
+    tard(OMBRE - .9, () => ouvrir(-.6, 1, .35));
+    tard(OMBRE - .5, () => bouge(e, [{ transform: "none" }, { transform: "translateY(900px)" }], .5, { easing: "ease-in" }));
+    tard(OMBRE, () => e.classList.remove("la"));
+  }
+
   /* une fonction par moment de la partie ; « entree » vaut vrai quand il commence */
   const vivants = v => v.joueurs.flatMap((j, p) => j.vivant ? [p] : []);
   const liste = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " et " + l.at(-1);
@@ -242,9 +263,15 @@ const Decor = (() => {
     },
     aube(v) {
       haut();
-      Son.dire(v.nuit === 1 ? "aube_premiere" : v.morts.length > 1 ? "aube_plusieurs" : v.morts.length ? "aube_un" : "aube_personne");
-      Son.effet("cloche");
-      v.morts.forEach((m, i) => depart(v, m, 6.4 + i * 8));
+      const jour = () => {
+        $("scene").classList.remove("nuit");
+        for (const m of M) m.e.classList.toggle("bas", m.e.classList.contains("parti"));
+        Son.dire(v.nuit === 1 ? "aube_premiere" : v.morts.length > 1 ? "aube_plusieurs" : v.morts.length ? "aube_un" : "aube_personne");
+        Son.effet("cloche");
+      };
+      const t = v.ombre ? OMBRE : 0;
+      if (t) { fenetre(v.ombre === "loup"); tard(t, jour); } else jour();
+      v.morts.forEach((m, i) => depart(v, m, t + 6.4 + i * 8));
     },
     depart(v) {
       haut();
@@ -304,10 +331,11 @@ const Decor = (() => {
     if (!entree) { if (["debat", "vote"].includes(ph)) ECRANS[ph](v, false); return; }
     oublier();
     if (ph === "cartes") dits.clear();
-    const nuit = ["choix", "decision"].includes(ph) || (ph === "fin" && v.gagnant === "loups"), couches = ["choix", "decision"].includes(ph);
+    const couches = ["choix", "decision"].includes(ph) || (ph === "aube" && !!v.ombre), nuit = couches || (ph === "fin" && v.gagnant === "loups");
     document.body.dataset.ecran = ph;
     $("scene").classList.toggle("nuit", nuit);
     $("main").hidden = true;
+    $("ombre").classList.remove("la");
     if (ph !== "verdict") ranger();
     dire("");
     const soudain = v.morts.map(m => m.p);

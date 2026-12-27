@@ -92,8 +92,8 @@ with sync_playwright() as p:
     for i in range(N): tenir(i, True)
     calme(150)
     egaux("carte tenue", range(N))
-    special = [i for i in (qui("loup"), qui("voyante"), qui("sorciere"), qui("villageois")) if i is not None]
-    for i in special[:3]: T[i].screenshot(path=str(OUT / f"cartes-{S()['joueurs'][i]['role']}.png"))
+    special = [i for i in (qui("loup"), qui("voyante"), qui("sorciere"), qui("allumeur"), qui("villageois")) if i is not None]
+    for i in special[:4]: T[i].screenshot(path=str(OUT / f"cartes-{S()['joueurs'][i]['role']}.png"))
     for i in range(N): tenir(i, False)
     calme(200)
     for t in T: t.click('[data-a="pret"]')
@@ -112,6 +112,8 @@ with sync_playwright() as p:
         if nuit < 3: photo(f"nuit{nuit}-tombe", special[:1] + morts[:1])
         for i in viv:
             j = e["joueurs"][i]; l = [q for q in viv if q != i and not (j["role"] == "loup" and e["joueurs"][q]["role"] == "loup")]
+            # l'allumeur éclaire un loup si le vote est en direct, un humain sinon : les deux ombres sont vues
+            if j["role"] == "allumeur": l = [q for q in l if (e["joueurs"][q]["role"] == "loup") == (VOTE == "direct")] or l
             T[i].click(f'.grille button[data-v="{r.choice(l)}"]')
         calme(1500 if nuit < 3 else 300)
         if nuit < 3: egaux(f"nuit {nuit}, premier choix", viv); photo(f"nuit{nuit}-loup", special)
@@ -122,13 +124,15 @@ with sync_playwright() as p:
         presser()
         attendre("decision")
         for i in viv: T[i].wait_for_selector(".trois", timeout=9000)
-        for i in viv: T[i].click(f'.trois button >> nth={0 if e["joueurs"][i]["role"] == "sorciere" else r.randrange(3)}')
+        for i in viv: T[i].click(f'.trois button >> nth={ {"sorciere": 0, "allumeur": 1}.get(e["joueurs"][i]["role"], r.randrange(3)) }')
         calme(700)
         if nuit < 3: egaux(f"nuit {nuit}, second choix", viv); photo(f"nuit{nuit}-decision", special)
         presser()
         attendre("aube")
-        calme(2600); photo(f"aube{nuit}")
         e = S()
+        if e["ombre"]:
+            calme(1500); photo(f"aube{nuit}-volets"); calme(3000); photo(f"aube{nuit}-ombre", [i for i in viv if e["joueurs"][i]["role"] == "allumeur"]); calme(4500)
+        calme(2600); photo(f"aube{nuit}")
         if e["morts"]:
             calme(6400); photo(f"aube{nuit}-carte"); calme(3700); photo(f"aube{nuit}-chute")
         presser()
