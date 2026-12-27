@@ -13,7 +13,7 @@ page = (R / "tele/index.html").read_text("utf8")
 if not wifi: page = page.replace('<script src="wifi.local.js"></script>\n', "")
 appels = [a for a in re.findall(r'(?:src|href)="([^"$]+)"', page) if a != "wifi.local.js"]
 contenu = {a.replace("../", ""): R / "tele" / a for a in appels}
-for d in ("polices", "voix"):
+for d in ("polices", "bruits", "voix"):
     for f in sorted((R / "tele" / d).glob("*.*")): contenu[f"{d}/{f.name}"] = f
 sortie = R / "construit/FaimDeLoup.wgt"
 sortie.parent.mkdir(exist_ok=True)

@@ -230,9 +230,9 @@ const Decor = (() => {
     e.classList.add("la");
     bouge(e, [{ transform: "translateY(900px)" }, { transform: "none" }], .8);
     bouge(qui, [{ transform: "translateY(660px)" }, { transform: "none" }], 1.1, { delay: 2.1 });
-    tard(1, () => { ouvrir(1, -.6, .9); Son.effet("porte"); });
+    tard(1, () => { ouvrir(1, -.6, .9); Son.effet("volets"); });
     tard(2.2, () => { Son.effet(loup ? "revele" : "papier"); Son.dire(loup ? "ombre_loup" : "ombre_humain"); });
-    tard(OMBRE - .9, () => ouvrir(-.6, 1, .35));
+    tard(OMBRE - .9, () => { ouvrir(-.6, 1, .35); Son.effet("ferme"); });
     tard(OMBRE - .5, () => bouge(e, [{ transform: "none" }, { transform: "translateY(900px)" }], .5, { easing: "ease-in" }));
     tard(OMBRE, () => e.classList.remove("la"));
   }

@@ -25,7 +25,7 @@ if (await lire("partie.etat.joueurs.length > 0")) { console.log("Des joueurs son
 console.log("    ", await lire("navigator.userAgent"));
 const droite = async ou => { const z = await lire("[visualViewport.scale, visualViewport.width, scrollX, scrollY].join(' ')"); dire(ou + " : la page ne rétrécit pas", z === "1 1920 0 0", z); };
 await pause(4);
-dire("les bruits sont prêts", await lire("Object.keys(Son.faits).length") === 16);
+dire("les bruits sont prêts", await lire("Object.values(Son.faits).filter(Boolean).length") === 18);
 const suite = "partie.etat.fin = 1; partie.tic();";
 await lire("for (let i = 0; i < 8; i++) partie.demander('essai' + i, { type: 'entrer', nom: ['Léa','Tom','Inès','Karim','Zoé','Hugo','Sacha','Noé'][i], habit: i }), 1");
 await images("huit marionnettes arrivent", 2.5);

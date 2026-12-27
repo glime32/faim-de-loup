@@ -34,6 +34,7 @@ Un loup jusqu'à 6 joueurs, deux de 7 à 11, trois à 12. Chasseur à partir de 
 - `lib/salle.js` : la télé et les téléphones se parlent par deux relais MQTT publics. Les messages ne sont pas chiffrés : c'est un jeu entre amis, pas un coffre-fort.
 - `tele/` : l'appli de la télé. `index.html`, `tel.js`, `tel.css` : la page des téléphones.
 - `lib/papier.js` : les marionnettes, dessinées en code.
+- `tele/bruits/` : de vrais enregistrements en CC0, auteurs et pages dans `SOURCES.md` ; `tools/bruits.py` les coupe et les égalise.
 - `jeu/phrases.js` : tout ce que dit le narrateur. `tele/voix/` : le son de chaque phrase ; sans lui, le texte s'affiche quand même.
 
 La partie est gardée à chaque choix. Un téléphone coupé, rechargé ou remplacé retrouve sa place, et la télé reprend où elle en était.
@@ -53,4 +54,4 @@ Le QR code du Wi-Fi de la maison vient d'un fichier local, jamais du dépôt.
 
 ## Licences
 
-Code sous licence MIT. Police Almendra d'Ana Sanfelippo, SIL Open Font License. QR code : qrcode-generator de Kazuhiko Arase, MIT.
+Code sous licence MIT. Bruits en CC0, par Joseph Sardin (BigSoundBank), betchkal, Vrymaa et JoseAgudelo (Freesound). Police Almendra d'Ana Sanfelippo, SIL Open Font License. QR code : qrcode-generator de Kazuhiko Arase, MIT.

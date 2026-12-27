@@ -14,4 +14,4 @@ At night **everyone** taps a face, then one of three buttons, whatever their rol
 
 Build with `python3 tools/construire.py`, test with `node essais/regles.mjs`.
 
-MIT licensed. Font: Almendra by Ana Sanfelippo, SIL Open Font License. QR code: qrcode-generator by Kazuhiko Arase, MIT.
+MIT licensed. Sounds are real CC0 recordings by Joseph Sardin (BigSoundBank), betchkal, Vrymaa and JoseAgudelo (Freesound), listed in `tele/bruits/SOURCES.md`. Font: Almendra by Ana Sanfelippo, SIL Open Font License. QR code: qrcode-generator by Kazuhiko Arase, MIT.
