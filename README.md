@@ -8,7 +8,7 @@ L'écran est un théâtre d'ombres : douze marionnettes de papier, un village, u
 
 ## Une partie
 
-1. La télé montre un code et un QR code. Chacun entre son prénom et choisit sa marionnette.
+1. La télé montre un code et un QR code. Chacun entre son prénom et choisit sa marionnette. Avant la première nuit, la télécommande choisit qui raconte : le croque-mort, le vieux, le comédien ou le patron de bar.
 2. Chacun découvre sa carte en gardant le doigt appuyé sur l'écran. Elle disparaît dès qu'on le lève.
 3. La nuit, **tout le monde** touche un visage, puis un bouton sur trois. Les loups choisissent leur proie, la voyante regarde une carte, les villageois misent sur un suspect. Les écrans ont la même forme et la même lumière : impossible de deviner un rôle en regardant les voisins.
 4. Au matin, la télé montre qui manque, et sa carte. La première nuit ne tue personne.
@@ -35,7 +35,7 @@ Un loup jusqu'à 6 joueurs, deux de 7 à 11, trois à 12. Chasseur à partir de 
 - `tele/` : l'appli de la télé. `index.html`, `tel.js`, `tel.css` : la page des téléphones.
 - `lib/papier.js` : les marionnettes, dessinées en code.
 - `tele/bruits/` : de vrais enregistrements en CC0, auteurs et pages dans `SOURCES.md` ; `tools/bruits.py` les coupe et les égalise.
-- `jeu/phrases.js` : tout ce que dit le narrateur. `tele/voix/` : le son de chaque phrase ; sans lui, le texte s'affiche quand même.
+- `jeu/phrases.js` : tout ce que dit le narrateur, et les quatre voix qui peuvent le dire. `tele/voix/` : un dossier par voix, un son par phrase ; seule la voix choisie se charge, et sans elle le texte s'affiche quand même.
 
 La partie est gardée à chaque choix. Un téléphone coupé, rechargé ou remplacé retrouve sa place, et la télé reprend où elle en était.
 
@@ -47,6 +47,7 @@ node essais/regles.mjs                 # les règles, puis des centaines de part
 node essais/equilibre.mjs              # combien de parties les loups gagnent
 node essais/relais.mjs                 # un téléphone parti reste parti, même avec un relais en retard
 node essais/coupures.mjs               # coupures et reprises, par les vrais relais
+python essais/voix.py                  # chaque voix est entière, une seule se charge (Playwright)
 python essais/navigateur.py SORTIE 8   # une partie entière avec huit téléphones (Playwright)
 ```
 
@@ -54,4 +55,4 @@ Le QR code du Wi-Fi de la maison vient d'un fichier local, jamais du dépôt.
 
 ## Licences
 
-Code sous licence MIT. Bruits en CC0, par Joseph Sardin (BigSoundBank), betchkal, Vrymaa et JoseAgudelo (Freesound). Police Almendra d'Ana Sanfelippo, SIL Open Font License. QR code : qrcode-generator de Kazuhiko Arase, MIT.
+Code sous licence MIT. Bruits en CC0, par Joseph Sardin (BigSoundBank), betchkal, Vrymaa et ondrosik (Freesound). Police Almendra d'Ana Sanfelippo, SIL Open Font License. QR code : qrcode-generator de Kazuhiko Arase, MIT.

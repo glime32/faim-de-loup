@@ -124,6 +124,21 @@ h2 { font-size: 36px; width: 168px; flex: none; }
 #fin button:focus { outline-color: var(--clair); }
 #fin #changer { background: #2b2517; }
 
+/* qui raconte : quatre affiches, à la place du salon */
+#conteurs { position: absolute; inset: 0; background: rgb(0 0 0 / .62); text-align: center; color: var(--clair); }
+.conte #salon, .conte #gens, .conte #noms { visibility: hidden; }
+.conte #dit { z-index: 1; }
+#conteurs h1 { position: absolute; left: 0; right: 0; top: 74px; font-size: 120px; }
+#affiches { position: absolute; left: 0; right: 0; top: 292px; display: flex; justify-content: center; }
+#affiches button { position: relative; width: 380px; height: 500px; margin: 0 22px; padding: 0; background: var(--clair); border-radius: 0; transform: rotate(-1.4deg); }
+#affiches button:nth-child(2) { transform: rotate(.9deg); }
+#affiches button:nth-child(3) { transform: rotate(-.7deg); }
+#affiches button:nth-child(4) { transform: rotate(1.3deg); }
+#affiches button:focus { outline: 12px solid var(--rouge); outline-offset: 0; }
+#affiches svg { left: 8px; top: 24px; width: 364px; height: 384px; overflow: hidden; }
+#affiches span { position: absolute; left: 0; right: 0; bottom: 0; height: 96px; line-height: 88px; font-size: 44px; background: #000; color: var(--clair); }
+#conteurs p { position: absolute; left: 0; right: 0; top: 850px; font-size: 38px; font-weight: 400; }
+
 #pause { position: absolute; left: 0; right: 0; top: 250px; text-align: center; font-size: 200px; color: var(--clair); -webkit-text-stroke: 14px #000; paint-order: stroke fill; visibility: hidden; }
 .en-pause #pause { visibility: visible; }
 #reseau { position: absolute; left: 0; right: 0; top: 0; padding: 10px; text-align: center; background: var(--rouge); color: #000; visibility: hidden; }

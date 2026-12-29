@@ -9,7 +9,7 @@ threading.Thread(target=web.serve_forever, daemon=True).start()
 with sync_playwright() as p:
     nav = p.chromium.launch(executable_path=os.environ.get("CHROMIUM") or None, args=["--mute-audio"]); page = nav.new_page(viewport={"width": 1920, "height": 1080}); soucis = []
     page.on("pageerror", lambda e: soucis.append(str(e)))
-    page.on("response", lambda r: r.status >= 400 and "webapis" not in r.url and "/voix/" not in r.url and soucis.append(r.url))
+    page.on("response", lambda r: r.status >= 400 and "webapis" not in r.url and soucis.append(r.url))
     page.goto(f"http://127.0.0.1:{web.server_port}/index.html"); page.wait_for_function("() => typeof relie !== 'undefined' && relie && v", timeout=15000)
     page.evaluate("for (let i = 0; i < 7; i++) partie.demander('essai' + i, { type: 'entrer', nom: 'J' + i, habit: i + 4 })")
     page.evaluate("partie.commander({ type: 'lancer' }), partie.demander('tard', { type: 'entrer', nom: 'Tard' }), 1")

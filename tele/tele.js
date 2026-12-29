@@ -107,6 +107,7 @@ function afficher(e) {
   document.body.classList.toggle("en-pause", !!v.pause);
   if (avant && !!avant.pause !== !!v.pause) Son.geler(!!v.pause);
   if (avant && v.phase === "salon" && v.joueurs.length > avant.joueurs.length) Son.effet("arrivee");
+  if (change && document.body.classList.contains("conte")) conteurs.fermer(); // lancée depuis un téléphone
   if (change) { navigue = false; Son.moment(v.phase); }
   Decor.montrer(v);
   if (v.phase === "salon") salon();
@@ -119,19 +120,49 @@ function afficher(e) {
 
 /* fenêtres : reprise, Wi-Fi, quitter */
 const fenetre = {
-  ouverte: false, retour: null,
-  ouvrir(html, l, retour) {
+  ouverte: false, retour: null, boite: $("fenetre"),
+  montrer(boite, retour) {
     this.ouverte = true;
-    this.retour = retour || l[0][1];
+    this.boite = boite;
+    this.retour = retour;
+    boite.hidden = false;
+  },
+  ouvrir(html, l, retour) {
+    this.montrer($("fenetre"), retour || l[0][1]);
     $("fenetre-corps").innerHTML = html;
     $("fenetre-boutons").innerHTML = "";
     l.forEach(([nom, f]) => { const b = document.createElement("button"); b.textContent = nom; b.dataset.f = ""; b.onclick = f; $("fenetre-boutons").append(b); });
-    $("fenetre").hidden = false;
     $("fenetre-boutons").firstChild.focus();
   },
-  fermer() { this.ouverte = false; $("fenetre").hidden = true; $("fenetre-corps").innerHTML = ""; premier(); },
+  fermer() { this.ouverte = false; this.boite.hidden = true; $("fenetre-corps").innerHTML = ""; premier(); },
 };
 const fermer = () => fenetre.fermer();
+
+/* qui raconte : juste avant la première nuit, chacun dit une phrase quand on passe dessus */
+const conteurs = {
+  avant: "",
+  ouvrir() {
+    this.avant = Son.conteur;
+    document.body.classList.add("conte");
+    fenetre.montrer($("conteurs"), () => { this.fermer(); Son.choisir(this.avant); });
+    $("affiches").querySelector(`[data-v=${Son.conteur}]`).focus();
+  },
+  fermer() {
+    document.body.classList.remove("conte");
+    Son.couper();
+    Decor.dire("");
+    fermer();
+  },
+};
+for (const [id, nom] of Object.entries(VOIX)) {
+  const b = document.createElement("button");
+  b.innerHTML = `${Papier.conteur(id)}<span>${nom}</span>`;
+  b.dataset.f = "";
+  b.dataset.v = id;
+  b.onfocus = () => Son.essayer(id);
+  b.onclick = () => { conteurs.fermer(); commander({ type: "lancer" }); };
+  $("affiches").append(b);
+}
 function wifi() {
   const w = window.WIFI_LOCAL, e = s => String(s).replace(/([\\;,:"])/g, "\\$1");
   fenetre.ouvrir(`<h2>Le Wi-Fi de la maison</h2><p>Scanne pour te connecter à « ${esc(w.nom)} ». Le jeu marche aussi en 4G.</p><div class="carre">${Salle.qr(`WIFI:T:${w.cle ? "WPA" : "nopass"};S:${e(w.nom)};P:${e(w.cle)};;`)}</div>`, [["Fermer", fermer]]);
@@ -156,7 +187,7 @@ if (surTizen) document.addEventListener("visibilitychange", () => { if (document
 
 /* télécommande */
 let main = null;
-const visibles = () => [...(fenetre.ouverte ? $("fenetre") : $(v?.phase) || document.createElement("p")).querySelectorAll("[data-f]")].filter(e => !e.disabled && e.offsetParent);
+const visibles = () => [...(fenetre.ouverte ? fenetre.boite : $(v?.phase) || document.createElement("p")).querySelectorAll("[data-f]")].filter(e => !e.disabled && e.offsetParent);
 function premier() {
   const e = v && !fenetre.ouverte && { salon: $("lancer").disabled ? $("votes").firstChild : $("lancer"), fin: $("rejouer") }[v.phase];
   if (e) e.focus({ preventScroll: true });
@@ -180,7 +211,8 @@ const FLECHES = { 37: [-1, 0], 38: [0, -1], 39: [1, 0], 40: [0, 1] };
 document.addEventListener("keydown", e => {
   const k = e.keyCode, ok = k === 13, pause = [10252, 415, 19].includes(k);
   if (k === 10009 || k === 27) { e.preventDefault(); return retour(); }
-  if (FLECHES[k]) e.preventDefault();
+  if (FLECHES[k] || (ok && e.repeat)) e.preventDefault(); // OK gardé appuyé ne traverse pas deux écrans
+  if (ok && e.repeat) return;
   if (fenetre.ouverte || !v || !enCours(v)) { if (FLECHES[k]) { navigue = true; bouger(...FLECHES[k]); } return; }
   if (v.pause && (ok || pause)) return commander({ type: "pause" });
   if (v.phase === "vote" && v.reglages.vote === "levee") {
@@ -195,7 +227,7 @@ document.addEventListener("keydown", e => {
 });
 $("lancer").onclick = $("rejouer").onclick = () => {
   const absent = partie.etat.joueurs.findIndex(j => !j.ici);
-  if (absent < 0) return commander({ type: "lancer" });
+  if (absent < 0) return v.phase === "salon" ? conteurs.ouvrir() : commander({ type: "lancer" });
   const nom = esc(partie.etat.joueurs[absent].nom);
   fenetre.ouvrir(`<h2>${nom} ne répond plus</h2><p>Son téléphone est peut-être verrouillé.</p>`, [["Attendre", fermer], [`Jouer sans ${partie.etat.joueurs[absent].nom}`, () => { fermer(); commander({ type: "exclure", p: absent }); }]]);
 };
@@ -212,6 +244,9 @@ if (surTizen) {
 }
 Son.preparer().catch(() => {}).then(() => { Son.moment(partie.etat.phase); if (partie.etat.phase === "salon") setTimeout(() => { if (v?.phase === "salon") Son.dire("accueil"); }, 1500); });
 document.fonts.ready.then(() => {
+  const c = $("code"), r = document.createRange(); // deux W ne tiennent pas dans l'affiche
+  r.selectNodeContents(c);
+  c.style.fontSize = Math.min(136, 136 * 390 / r.getBoundingClientRect().width) + "px";
   afficher(partie.vue());
   if (!enCours(partie.etat)) return;
   const reste = partie.etat.joueurs.filter(j => j.vivant).length;

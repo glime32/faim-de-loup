@@ -6,6 +6,8 @@ const Son = (() => {
   const BRUITS = ["touche", "arrivee", "papier", "hurlement", "cloche", "porte", "pas", "coups", "verre", "souffle", "volets", "ferme", "voix", "craque", "revele", "tir", "tic", "vent"];
   const faits = {};
   async function preparer() {
+    const choisie = garde.lire("fl-voix");
+    if (VOIX[choisie]) conteur = choisie;
     sortie = new AudioContext({ latencyHint: "interactive" });
     effets = sortie.createGain(); effets.gain.value = .8; effets.connect(sortie.destination);
     parole = sortie.createGain(); parole.connect(sortie.destination);
@@ -35,8 +37,18 @@ const Son = (() => {
   let dehors = false;
   function souffler() { if (vent) { const t = sortie.currentTime; vent.gain.cancelScheduledValues(t); vent.gain.setTargetAtTime(dehors ? (performance.now() < fin ? .2 : .55) : 0, t, .6); } }
 
-  /* la voix */
+  /* la voix : seules les phrases de celle qui est choisie se chargent */
   const lues = new Map(), manque = new Set(), rangs = {};
+  let conteur = Object.keys(VOIX)[0];
+  function choisir(id) {
+    if (!VOIX[id] || id === conteur) return;
+    conteur = id;
+    garde.ecrire("fl-voix", id);
+    lues.clear();
+    manque.clear();
+  }
+  // Tous disent la même phrase, pour comparer. Passer au suivant coupe celui qui parle.
+  function essayer(id) { couper(); choisir(id); dire("nuit", 0); }
   const lire = nom => new Promise((ok, non) => { // « fetch » refuse les fichiers d'une appli de télé
     const x = new XMLHttpRequest();
     x.open("GET", `${nom}.mp3`);
@@ -47,7 +59,10 @@ const Son = (() => {
   });
   async function voix(nom) {
     if (manque.has(nom) || !sortie) return null;
-    if (!lues.has(nom)) lues.set(nom, lire(`voix/${nom}`).then(b => sortie.decodeAudioData(b)).catch(() => { manque.add(nom); return null; }));
+    if (!lues.has(nom)) {
+      const de = conteur;
+      lues.set(nom, lire(`voix/${de}/${nom}`).then(b => sortie.decodeAudioData(b)).catch(() => { if (de === conteur) manque.add(nom); return null; }));
+    }
     return lues.get(nom);
   }
   const prochaine = cle => { const n = PHRASES[cle].length; return rangs[cle] = rangs[cle] ?? Math.floor(Math.random() * n); };
@@ -70,10 +85,10 @@ const Son = (() => {
   }
 
   let fin = 0, source = null, figee = false;
-  async function dire(cle) {
+  async function dire(cle, rang = null) {
     if (!PHRASES[cle]) return;
-    const n = prochaine(cle), texte = PHRASES[cle][n], demande = performance.now(), ici = instant;
-    rangs[cle] = (n + 1) % PHRASES[cle].length;
+    const n = rang ?? prochaine(cle), texte = PHRASES[cle][n], demande = performance.now(), ici = instant;
+    if (rang === null) rangs[cle] = (n + 1) % PHRASES[cle].length;
     const tampon = await voix(`${cle}-${n}`);
     while (performance.now() < fin) await new Promise(ok => setTimeout(ok, 80));
     if (ici !== instant || performance.now() - demande > 5000 || figee) return; // trop tard, le moment est passé
@@ -85,5 +100,6 @@ const Son = (() => {
     setTimeout(souffler, duree * 1000 + 300);
   }
   function geler(oui) { figee = oui; if (sortie) oui ? sortie.suspend() : sortie.resume(); }
-  return { preparer, effet, dire, moment, geler, faits, couper() { try { source?.stop(); } catch {} fin = 0; } };
+  function couper() { instant++; try { source?.stop(); } catch {} fin = 0; }
+  return { preparer, effet, dire, moment, geler, faits, choisir, essayer, couper, get conteur() { return conteur; } };
 })();

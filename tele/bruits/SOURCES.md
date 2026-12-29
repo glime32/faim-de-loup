@@ -16,7 +16,7 @@ De vrais enregistrements, tous donnés au domaine public par leurs auteurs ([CC0
 | `ferme.mp3` | Les mêmes volets qui claquent | Vrymaa | https://freesound.org/s/735344/ |
 | `tir.mp3` | Un coup de Winchester | Joseph Sardin, BigSoundBank | https://bigsoundbank.com/shot-of-winchester-magnum-xtr-s0397.html |
 | `craque.mp3` | Une branche cassée à la main | Joseph Sardin, BigSoundBank | https://bigsoundbank.com/broken-twigs-2-s1300.html |
-| `revele.mp3` | Un loup qui gronde | JoseAgudelo | https://freesound.org/s/472401/ |
+| `revele.mp3` | Cinq loups qui hurlent ensemble | ondrosik | https://freesound.org/s/143568/ |
 | `papier.mp3` | La page d'un grimoire | Joseph Sardin, BigSoundBank | https://bigsoundbank.com/great-page-that-turns-1-s0362.html |
 | `voix.mp3` | Un crayon sur le papier | Joseph Sardin, BigSoundBank | https://bigsoundbank.com/pencil-signature-1-s3236.html |
 | `arrivee.mp3` | Une clochette | Joseph Sardin, BigSoundBank | https://bigsoundbank.com/small-bell-1-s0292.html |

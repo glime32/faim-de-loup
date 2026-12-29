@@ -23,7 +23,7 @@ BRUITS = {
     "ferme": ("fs-735344", 15.12, 16.10, .30, -17, "Les mêmes volets qui claquent", "Vrymaa", "s/735344/"),
     "tir": ("bsb-0397", 1.015, 3.15, 1.0, -13, "Un coup de Winchester", BSB, "shot-of-winchester-magnum-xtr-s0397.html"),
     "craque": ("bsb-1300", .165, .75, .20, -16, "Une branche cassée à la main", BSB, "broken-twigs-2-s1300.html"),
-    "revele": ("fs-472401", 6.0, 8.90, .90, -17, "Un loup qui gronde", "JoseAgudelo", "s/472401/"),
+    "revele": ("fs-143568", 8.90, 11.10, 1.0, -15, "Cinq loups qui hurlent ensemble", "ondrosik", "s/143568/"),
     "papier": ("bsb-0362", .02, 1.72, .25, -21, "La page d'un grimoire", BSB, "great-page-that-turns-1-s0362.html"),
     "voix": ("bsb-3236", .28, .78, .06, -22, "Un crayon sur le papier", BSB, "pencil-signature-1-s3236.html"),
     "arrivee": ("bsb-0292", .03, 2.60, 1.4, -21, "Une clochette", BSB, "small-bell-1-s0292.html"),
@@ -50,9 +50,9 @@ def force(x):
     return 10 * np.log10((s[n:] - s[:-n]).max() / n + 1e-12)
 
 
-def faire(nom):
+def faire(nom, originaux, out):
     origine, debut, fin, fondu, voulu, *_ = BRUITS[nom]
-    x = lire(Path(sys.argv[1]) / f"{origine}.mp3")
+    x = lire(Path(originaux) / f"{origine}.mp3")
     x = filtrer(x, lambda f: 1 / np.sqrt(1 + (40 / f) ** 6))
     if nom == "pas":  # au-dessus de nos têtes : le plafond mange les aigus
         x = filtrer(x, lambda f: 1 / np.sqrt(1 + (f / 1100) ** 4))
@@ -64,20 +64,20 @@ def faire(nom):
         x = np.r_[x[:n], x[:int(.2 * HZ)]]
     else:
         x = x[int(debut * HZ):int(fin * HZ)]
-        e, s = min(int(.004 * HZ), len(x) // 20), int(fondu * HZ)
+        e, s = min(int((.04 if nom == "revele" else .004) * HZ), len(x) // 20), int(fondu * HZ)
         x[:e] *= np.linspace(0, 1, e)
         x[-s:] *= np.cos(np.linspace(0, np.pi / 2, s)) ** 2
     # Un bruit sec est presque tout en pointe : on arrondit la pointe (8 dB au plus) pour que le reste s'entende.
     g = min(10 ** ((voulu - force(x)) / 20), 2.5 * .84 / abs(x).max())
     x = .84 * np.tanh(x * g / .84) if abs(x).max() * g > .6 else x * g
-    out = R / f"tele/bruits/{nom}.mp3"
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "f32le", "-ar", str(HZ), "-ac", "1", "-i", "-", "-map_metadata", "-1", "-b:a", "96k", out], input=x.astype(np.float32).tobytes(), check=True)
     print(f"{nom:10} {len(x) / HZ:5.2f} s  force {force(x):5.1f} dB  sommet {20 * np.log10(abs(x).max()):5.1f} dB  bords {abs(x[:20]).max():.3f} {abs(x[-20:]).max():.3f}  {out.stat().st_size // 1024} Ko")
 
 
-(R / "tele/bruits").mkdir(exist_ok=True)
-for nom in sys.argv[2:] or BRUITS:
-    faire(nom)
-lien = lambda o, p: ("https://bigsoundbank.com/" if o.startswith("bsb") else "https://freesound.org/") + p
-(R / "tele/bruits/SOURCES.md").write_text("# D'où viennent les bruits\n\nDe vrais enregistrements, tous donnés au domaine public par leurs auteurs ([CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/deed.fr)). Coupés et égalisés par `tools/bruits.py`.\n\n| Fichier | Ce qu'on entend | Auteur | Page |\n| --- | --- | --- | --- |\n"
-    + "".join(f"| `{n}.mp3` | {t} | {a} | {lien(o, p)} |\n" for n, (o, _, _, _, _, t, a, p) in BRUITS.items()))
+if __name__ == "__main__":
+    (R / "tele/bruits").mkdir(exist_ok=True)
+    for nom in sys.argv[2:] or BRUITS:
+        faire(nom, sys.argv[1], R / f"tele/bruits/{nom}.mp3")
+    lien = lambda o, p: ("https://bigsoundbank.com/" if o.startswith("bsb") else "https://freesound.org/") + p
+    (R / "tele/bruits/SOURCES.md").write_text("# D'où viennent les bruits\n\nDe vrais enregistrements, tous donnés au domaine public par leurs auteurs ([CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/deed.fr)). Coupés et égalisés par `tools/bruits.py`.\n\n| Fichier | Ce qu'on entend | Auteur | Page |\n| --- | --- | --- | --- |\n"
+        + "".join(f"| `{n}.mp3` | {t} | {a} | {lien(o, p)} |\n" for n, (o, _, _, _, _, t, a, p) in BRUITS.items()))

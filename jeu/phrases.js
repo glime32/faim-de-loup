@@ -1,5 +1,7 @@
-// Tout ce que dit le narrateur. Une clé = un moment, plusieurs phrases = on alterne. Le fichier du son est tele/voix/CLÉ-RANG.mp3.
+// Tout ce que dit le narrateur. Une clé = un moment, plusieurs phrases = on alterne. Le fichier du son est tele/voix/VOIX/CLÉ-RANG.mp3.
 // Aucun prénom : la voix est enregistrée d'avance, les prénoms s'affichent.
+// Qui raconte, au choix. La première sert tant que personne n'a choisi.
+const VOIX = { croquemort: "Le croque-mort", vieux: "Le vieux", comedien: "Le comédien", patron: "Le patron de bar" };
 const PHRASES = {
   accueil: ["Approchez. Il reste de la place au village. Il y en a un peu plus chaque matin."],
   depart: ["Tout le monde est là. Regardez-vous bien : vous ne serez plus jamais au complet."],
